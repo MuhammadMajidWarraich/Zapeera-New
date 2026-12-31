@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/contexts/useAdmin";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { HoldToConfirmButton } from "@/components/ui/premium-look";
 import {
   RotateCcw,
   Search,
@@ -88,6 +89,7 @@ const Refunds = () => {
   const [foundInvoice, setFoundInvoice] = useState<any>(null);
   const [isCreateRefundDialogOpen, setIsCreateRefundDialogOpen] = useState(false);
   const [createRefundReason, setCreateRefundReason] = useState("");
+  const [processingRefund, setProcessingRefund] = useState(false);
 
   // Load refunds on mount
   useEffect(() => {
@@ -453,6 +455,8 @@ const Refunds = () => {
       return;
     }
 
+    if (processingRefund) return;
+    setProcessingRefund(true);
     try {
       const itemsToRefund = foundInvoice.items.map((item: any) => ({
         productId: item.productId,
@@ -500,6 +504,8 @@ const Refunds = () => {
       }
     } catch (error: any) {
       toast({ title: "Error", description: error?.message || "Error processing refund.", variant: "destructive" });
+    } finally {
+      setProcessingRefund(false);
     }
   };
 
@@ -957,15 +963,21 @@ const Refunds = () => {
                 >
                   Cancel
                 </Button>
+                {/* Premium look 9 (hold to confirm): a refund is
+                    irreversible, so it takes a 1-second hold;
+                    letting go early cancels. Never on POS Pay. */}
                 {foundInvoice && (
-                  <Button
-                    onClick={handleProcessRefund}
+                  <HoldToConfirmButton
+                    onConfirm={handleProcessRefund}
+                    busy={processingRefund}
+                    busyLabel="Processing…"
                     disabled={!createRefundReason.trim()}
+                    aria-label="Hold for 1 second to process this refund"
                     className="h-10 gap-2 rounded-[10px] bg-red-600 px-4 text-sm font-semibold text-white shadow-none hover:bg-red-700 disabled:opacity-50"
                   >
                     <AlertCircle className="h-4 w-4" />
-                    Process Refund
-                  </Button>
+                    Hold to Process Refund
+                  </HoldToConfirmButton>
                 )}
               </div>
             </div>

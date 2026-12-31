@@ -69,6 +69,8 @@ import { CameraScannerDialog } from "@/components/barcode/CameraScannerDialog";
 import { UnknownBarcodeDialog } from "@/components/barcode/UnknownBarcodeDialog";
 import { resolveBarcodeScanningEnabled, resolveScanLookup } from "@/lib/barcode-scan";
 import { playScanFailureSound, playScanSuccessSound } from "@/lib/scan-sound";
+import { NumberRoll, PillTabs, ProgressButton } from "@/components/ui/premium-look";
+import { hapticTick } from "@/lib/haptics";
 
 // Tender methods offered at the POS (Wave B1). JAZZCASH and EASYPAISA
 // are first-class rails alongside cash/card; MOBILE is the legacy
@@ -5211,7 +5213,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
                               variant="outline"
                               size="sm"
                               className="h-7 w-7 rounded-[8px] border-[rgba(3,33,37,0.1)] p-0 hover:bg-[#FFFCF6]"
-                              onClick={() => updateInvoiceQuantity(item.id, item.quantity - quantityStep)}
+                              onClick={() => { hapticTick(); updateInvoiceQuantity(item.id, item.quantity - quantityStep); }}
                               aria-label="Decrease quantity"
                             >
                               <Minus className="h-3.5 w-3.5" />
@@ -5278,7 +5280,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
                               variant="outline"
                               size="sm"
                               className="h-7 w-7 rounded-[8px] border-[rgba(3,33,37,0.1)] p-0 hover:bg-[#FFFCF6]"
-                              onClick={() => updateInvoiceQuantity(item.id, item.quantity + quantityStep)}
+                              onClick={() => { hapticTick(); updateInvoiceQuantity(item.id, item.quantity + quantityStep); }}
                               aria-label="Increase quantity"
                             >
                               <Plus className="h-3.5 w-3.5" />
@@ -5298,7 +5300,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
                             ) : (
                               <select
                                 value={item.unitLevel}
-                                onChange={(e) => changeCartItemLevel(item.id, e.target.value as UnitLevel)}
+                                onChange={(e) => { hapticTick(); changeCartItemLevel(item.id, e.target.value as UnitLevel); }}
                                 className="h-7 min-w-0 flex-1 rounded-[8px] border border-[rgba(3,33,37,0.1)] bg-white px-2 text-xs font-semibold text-[#032125]"
                                 aria-label="Selling level"
                               >
@@ -5428,7 +5430,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
                       </div>
                       <div className="flex items-baseline gap-2 text-sm">
                         <span className="text-[#437278]">Subtotal</span>
-                        <span className="font-semibold tabular-nums text-[#032125]">PKR {invoiceItems.reduce((sum, item) => sum + item.totalPrice, 0).toFixed(2)}</span>
+                        <span className="font-semibold tabular-nums text-[#032125]"><NumberRoll text={`PKR ${invoiceItems.reduce((sum, item) => sum + item.totalPrice, 0).toFixed(2)}`} /></span>
                       </div>
                     </div>
 
@@ -5474,7 +5476,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
                       <div className="flex items-baseline justify-between border-t border-dashed border-[rgba(3,33,37,0.1)] pt-1.5">
                         <span className="text-sm font-bold uppercase tracking-wide text-[#032125]">Grand Total</span>
                         <span className="text-[22px] font-extrabold tabular-nums tracking-tight text-[#032125]">
-                          PKR {mainTotalAfterLoyalty.toFixed(2)}
+                          <NumberRoll text={`PKR ${mainTotalAfterLoyalty.toFixed(2)}`} />
                         </span>
                       </div>
                     </div>
@@ -5791,7 +5793,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-bold uppercase tracking-wide text-[#437278]">Grand Total</p>
               <p className="truncate text-lg font-extrabold tabular-nums leading-tight text-[#032125]">
-                PKR {mainTotalAfterLoyalty.toFixed(2)}
+                <NumberRoll text={`PKR ${mainTotalAfterLoyalty.toFixed(2)}`} />
               </p>
             </div>
             <Button
@@ -5821,7 +5823,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
             </p>
             <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.08em] text-white/50">Amount due</p>
             <p className="text-[32px] font-extrabold leading-tight tabular-nums tracking-tight">
-              PKR {mainTotalAfterLoyalty.toFixed(2)}
+              <NumberRoll text={`PKR ${mainTotalAfterLoyalty.toFixed(2)}`} />
             </p>
             <p className="text-xs text-white/60">
               {invoiceItems.length} item{invoiceItems.length === 1 ? "" : "s"}
@@ -6104,21 +6106,16 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
             >
               Back to Sale
             </Button>
-            <Button
+            <ProgressButton
+              state={isLoading ? "loading" : "idle"}
               onClick={createInvoice}
               disabled={invoiceItems.length === 0 || isLoading || (splitEnabled && (splitRemaining < 0 || (paymentStatus === 'COMPLETED' && splitRemaining !== 0)))}
               className="h-12 flex-1 rounded-[12px] text-[15px] font-bold shadow-medium transition-all hover:-translate-y-0.5 hover:shadow-strong disabled:translate-y-0 disabled:opacity-60 disabled:shadow-none"
             >
-              {isLoading ? (
-                "Creating..."
-              ) : (
-                <>
-                  <Receipt className="mr-2 h-5 w-5" />
-                  Complete Sale &amp; Print Receipt
-                  <Kbd className="ml-2 hidden border-white/25 bg-white/15 text-white sm:inline-flex">Ctrl+Enter</Kbd>
-                </>
-              )}
-            </Button>
+              <Receipt className="mr-2 h-5 w-5" />
+              Complete Sale &amp; Print Receipt
+              <Kbd className="ml-2 hidden border-white/25 bg-white/15 text-white sm:inline-flex">Ctrl+Enter</Kbd>
+            </ProgressButton>
           </div>
         </DialogContent>
       </Dialog>
@@ -6137,27 +6134,31 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
               {txnTab === "held" ? "Parked sales" : "Today"} • {selectedBranch?.name || "Current branch"}
             </p>
           </div>
-          <div className="flex shrink-0 gap-2 px-4 pt-3">
-            <button
-              type="button"
-              onClick={() => setTxnTab("recent")}
-              className={cn(
-                "rounded-full px-3.5 py-1.5 text-[13px] font-bold transition-colors",
-                txnTab === "recent" ? "bg-[#032125] text-white" : "bg-[#EAFDE8] text-[#354D51] hover:bg-[#e2e8f4]"
-              )}
-            >
-              Recent
-            </button>
-            <button
-              type="button"
-              onClick={() => { setTxnTab("held"); fetchParkedSales(); }}
-              className={cn(
-                "rounded-full px-3.5 py-1.5 text-[13px] font-bold transition-colors",
-                txnTab === "held" ? "bg-[#032125] text-white" : "bg-[#EAFDE8] text-[#354D51] hover:bg-[#e2e8f4]"
-              )}
-            >
-              Held{parkedSales.length > 0 ? ` (${parkedSales.length})` : ""}
-            </button>
+          <div className="shrink-0 px-4 pt-3">
+            <PillTabs
+              ariaLabel="Transactions"
+              className="gap-1 rounded-full bg-[#EAFDE8] p-1"
+              pillClassName="bg-[#032125]"
+              buttonClassName="px-3.5 py-1.5 text-[13px] font-bold"
+              activeClassName="text-white"
+              inactiveClassName="text-[#354D51] hover:text-[#032125]"
+              value={txnTab}
+              onChange={(id) => {
+                if (id === "held") {
+                  setTxnTab("held");
+                  fetchParkedSales();
+                } else {
+                  setTxnTab("recent");
+                }
+              }}
+              tabs={[
+                { id: "recent", label: "Recent" },
+                {
+                  id: "held",
+                  label: `Held${parkedSales.length > 0 ? ` (${parkedSales.length})` : ""}`,
+                },
+              ]}
+            />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {txnTab === "held" ? (
@@ -7120,7 +7121,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
                                       variant="outline"
                                       size="sm"
                                       className="w-6 h-6 p-0"
-                                      onClick={() => updateModalQuantity(item.id, item.quantity - quantityStep)}
+                                      onClick={() => { hapticTick(); updateModalQuantity(item.id, item.quantity - quantityStep); }}
                                     >
                                       <Minus className="w-3 h-3" />
                                     </Button>
@@ -7131,7 +7132,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
                                       variant="outline"
                                       size="sm"
                                       className="w-6 h-6 p-0"
-                                      onClick={() => updateModalQuantity(item.id, item.quantity + quantityStep)}
+                                      onClick={() => { hapticTick(); updateModalQuantity(item.id, item.quantity + quantityStep); }}
                                     >
                                       <Plus className="w-3 h-3" />
                                     </Button>

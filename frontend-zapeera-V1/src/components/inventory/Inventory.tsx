@@ -4,6 +4,7 @@ import { config } from "@/lib/config";
 import { isWeightSellingAllowedForBusinessType } from "@/utils/units";
 import { categoryTypeLabel } from "@/utils/category-types";
 import { Button } from "@/components/ui/button";
+import { TableRowsSkeleton } from "@/components/ui/premium-look";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -3813,7 +3814,12 @@ const Inventory = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {products.length === 0 ? (
+                  {loading && products.length === 0 ? (
+                    // Premium look 1 (skeleton handoff): product-row
+                    // skeletons while truly loading; never shown over
+                    // already-loaded products.
+                    <TableRowsSkeleton rows={6} columns={12} />
+                  ) : products.length === 0 ? (
                     <tr>
                       <td colSpan={12} className="px-8 py-16 text-center">
                         <div className="mx-auto mb-6 flex h-[52px] w-[52px] items-center justify-center rounded-[14px] bg-[rgba(11,54,59,0.06)]">

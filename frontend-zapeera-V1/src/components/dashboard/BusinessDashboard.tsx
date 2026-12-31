@@ -53,6 +53,7 @@ import { useAdmin } from "@/contexts/useAdmin";
 import { withBusinessSlug } from '@/utils/business-routes';
 import { SyncStatusBadge } from "@/components/SyncStatusIndicator";
 import { useBusinessModules } from "@/hooks/useBusinessModules";
+import { DashboardSkeleton, NumberRoll } from "@/components/ui/premium-look";
 import React, { useLayoutEffect } from "react";
 
 const BusinessDashboard = () => {
@@ -1477,14 +1478,10 @@ const BusinessDashboard = () => {
   // Don't block UI with loading screen - show content with loading indicator if needed
   // Only show full loading screen on initial load if no data exists
   if (loading && !hasInitialLoad) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#EAFDE8] px-6">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-2 border-[#0B363B] border-t-transparent" />
-          <p className="text-sm text-[#437278]">Loading dashboard data…</p>
-        </div>
-      </div>
-    );
+    // Premium look 1 (skeleton handoff): skeletons in the exact shape
+    // of the stat cards/panels; content crossfades in over 200ms.
+    // Only on the true first load — loaded data is never re-hidden.
+    return <DashboardSkeleton />;
   }
 
   if (error) {
@@ -1505,7 +1502,7 @@ const BusinessDashboard = () => {
   }
 
   return (
-    <div className="relative min-h-full bg-[#EAFDE8]">
+    <div className="premium-crossfade relative min-h-full bg-[#EAFDE8]">
       <div
         className="pointer-events-none fixed right-[-100px] top-[-100px] z-0 h-[500px] w-[500px] rounded-full blur-[100px]"
         style={{ background: "rgba(67,114,120,0.06)" }}
@@ -1517,7 +1514,21 @@ const BusinessDashboard = () => {
 
       <div className="relative z-[1] space-y-6 px-6 pb-14 pt-9 md:px-11">
         <div className="zv3-animate-fadeUp flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
+          <div className="flex items-start gap-3.5">
+            {displayCompany?.name && (
+              <div
+                aria-hidden="true"
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0B363B] to-[#437278] text-base font-bold text-white shadow-[0_6px_18px_rgba(11,54,59,0.25)]"
+                style={
+                  effectiveCompanyId
+                    ? ({ viewTransitionName: `business-tile-${effectiveCompanyId}` } as React.CSSProperties)
+                    : undefined
+                }
+              >
+                {displayCompany.name.charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div>
             <h1 className="text-[26px] font-extrabold tracking-[-0.6px] text-[#032125]">
               {displayCompany
                 ? `${displayCompany.name} Dashboard`
@@ -1536,6 +1547,7 @@ const BusinessDashboard = () => {
                     ? "Overview of all your branches, revenue, staff, and products"
                     : "Complete overview of all business operations"}
             </p>
+            </div>
           </div>
           <div className="text-left sm:text-right">
             <p className="text-[13px] font-medium text-[#437278]">{formattedDateTime.date}</p>
@@ -1570,20 +1582,20 @@ const BusinessDashboard = () => {
                 {stat.type === "today-sales" && stat.revenue ? (
                   <>
                     <p className="mb-1 break-words text-[16px] font-extrabold leading-none tracking-tight text-[#032125]">
-                      {stat.value}
+                      <NumberRoll text={String(stat.value)} />
                     </p>
-                    <p className="mb-2 break-words text-[24px] font-extrabold leading-none tracking-tight text-[#032125]">{stat.revenue}</p>
+                    <p className="mb-2 break-words text-[24px] font-extrabold leading-none tracking-tight text-[#032125]"><NumberRoll text={String(stat.revenue)} /></p>
                   </>
                 ) : stat.type === "refunds" && stat.refundedAmount ? (
                   <>
                     <p className="mb-1 break-words text-[16px] font-extrabold leading-none tracking-tight text-[#032125]">
-                      {stat.value}
+                      <NumberRoll text={String(stat.value)} />
                     </p>
-                    <p className="mb-2 break-words text-[24px] font-extrabold leading-none tracking-tight text-[#032125]">{stat.refundedAmount}</p>
+                    <p className="mb-2 break-words text-[24px] font-extrabold leading-none tracking-tight text-[#032125]"><NumberRoll text={String(stat.refundedAmount)} /></p>
                   </>
                 ) : (
                   <p className="mb-2 break-words text-[28px] font-extrabold leading-none tracking-tight text-[#032125]">
-                    {stat.value}
+                    <NumberRoll text={String(stat.value)} />
                   </p>
                 )}
                 {stat.type !== "refunds" && stat.type !== "today-sales" ? (

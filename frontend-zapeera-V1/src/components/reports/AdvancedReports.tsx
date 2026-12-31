@@ -21,6 +21,7 @@ import { apiService } from "@/services/api";
 import { useAdmin } from "@/contexts/useAdmin";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { PillTabs } from "@/components/ui/premium-look";
 
 const PERIOD_OPTIONS = [
   { value: "today", label: "Today" },
@@ -1409,28 +1410,31 @@ const AdvancedReports = () => {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="mb-6 border-b border-slate-200">
-          <div className="flex gap-1 overflow-x-auto">
-            {TABS.map((tab) => {
+        {/* Tabs — premium look 2 (tab pill glide): one pill slides
+            between report tabs on a ~300ms spring. */}
+        <div className="mb-6 overflow-x-auto pb-1">
+          <PillTabs
+            ariaLabel="Advanced reports"
+            className="gap-1 rounded-full bg-[#EAFDE8] p-1"
+            pillClassName="bg-[#0B363B] shadow-md shadow-[#0B363B]/25"
+            buttonClassName="flex items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-medium"
+            activeClassName="text-white"
+            inactiveClassName="text-slate-500 hover:text-slate-700"
+            value={activeTab}
+            onChange={setActiveTab}
+            tabs={TABS.map((tab) => {
               const Icon = tab.icon;
-              const isActive = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                    isActive
-                      ? "border-[#0B363B] text-[#0B363B]"
-                      : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300"
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  {tab.label}
-                </button>
-              );
+              return {
+                id: tab.key,
+                label: (
+                  <>
+                    <Icon className="w-4 h-4" />
+                    {tab.label}
+                  </>
+                ),
+              };
             })}
-          </div>
+          />
         </div>
 
         {/* Content */}

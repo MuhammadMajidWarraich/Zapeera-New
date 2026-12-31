@@ -337,3 +337,222 @@
     100% env(safe-area-inset-bottom, 0px);
   background-repeat: no-repeat;
 }
+
+/* =====================================================================
+   Premium look pass (1.0.23.2) — micro-interactions adapted from the
+   @samajhgaya.tech reel to a POS work tool. Primitives live in
+   src/components/ui/premium-look.tsx; this is the CSS half.
+   Rules: transform/opacity only (GPU-composited), polish never blocks
+   input/navigation/data (INSTANT RULE), prefers-reduced-motion
+   disables/simplifies everything below.
+   ===================================================================== */
+
+/* 1. Skeleton handoff: shape-matching skeletons, then the real
+      content crossfades in over 200ms. */
+.premium-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.premium-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(186 69% 14% / 0.06),
+    transparent
+  );
+  animation: premium-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes premium-skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.premium-crossfade {
+  animation: premium-crossfade 200ms ease-out;
+}
+@keyframes premium-crossfade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 2. Tab pill glide: one pill slides between tabs on a spring,
+      about 300ms (slight overshoot, settles soft). */
+.premium-pill {
+  transition: transform 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  will-change: transform;
+}
+
+/* 3. Liquid fill: fills from the bottom like liquid, then one soft
+      bounce (star favorite + switch track). */
+.premium-liquid {
+  transition: clip-path 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.premium-liquid-fill {
+  transform-origin: bottom;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.premium-soft-bounce {
+  animation: premium-soft-bounce 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes premium-soft-bounce {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.28);
+  }
+  70% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 4. Shared element: only the named element morphs (~300ms); the
+      rest of the page does not crossfade, so navigation still feels
+      instant. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 7. Number roll: only changed digits roll (up on increase, down on
+      decrease). Re-render interrupts cleanly — no queueing lag. */
+.premium-digit-up,
+.premium-digit-down {
+  display: inline-block;
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.premium-digit-up {
+  animation-name: premium-digit-up;
+}
+.premium-digit-down {
+  animation-name: premium-digit-down;
+}
+@keyframes premium-digit-up {
+  from {
+    transform: translateY(0.55em);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes premium-digit-down {
+  from {
+    transform: translateY(-0.55em);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 8. Stack recede: a modal/sheet opens over a background that scales
+      (0.92 mobile sheet, 0.98 desktop) and dims. Portals live
+      outside #root, so the modal itself never scales. */
+#root {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 300ms ease-out,
+    border-radius 300ms ease-out;
+}
+html.premium-modal-open body {
+  background-color: #032125;
+}
+html.premium-modal-open #root {
+  transform: scale(0.98);
+  filter: brightness(0.92) saturate(0.95);
+  border-radius: 18px;
+  overflow: hidden;
+}
+@media (max-width: 767.98px) {
+  html.premium-modal-open #root {
+    transform: scale(0.92);
+  }
+}
+
+/* 9. Hold to confirm: 1-second fill; letting go early cancels and
+      the fill drains back fast. Destructive actions only. */
+.premium-hold-fill {
+  transform: scaleX(0);
+  transition: transform 150ms ease-out;
+}
+.premium-hold-fill.premium-hold-filling {
+  transform: scaleX(1);
+  transition: transform var(--premium-hold-ms, 1000ms) linear;
+}
+
+/* 10. Button to progress: the button becomes its own loader, then
+       draws a checkmark. */
+.premium-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 2.5px solid currentColor;
+  border-top-color: transparent;
+  opacity: 0.9;
+  animation: premium-spin 700ms linear infinite;
+}
+@keyframes premium-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.premium-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: premium-check-draw 350ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes premium-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Reduced motion: no rolls, glides, bounces, recede or morphs.
+   Skeletons keep a static shape; hold-to-confirm keeps its fill
+   (it is functional feedback, not decoration). */
+@media (prefers-reduced-motion: reduce) {
+  .premium-crossfade,
+  .premium-soft-bounce,
+  .premium-digit-up,
+  .premium-digit-down {
+    animation: none;
+  }
+  .premium-skeleton::after {
+    animation: none;
+  }
+  .premium-pill,
+  .premium-liquid,
+  .premium-liquid-fill,
+  #root {
+    transition: none;
+  }
+  html.premium-modal-open #root {
+    transform: none;
+    filter: none;
+    border-radius: 0;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.01ms;
+  }
+}

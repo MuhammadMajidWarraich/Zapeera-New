@@ -34,6 +34,7 @@ import ProfitSalesOverview from "./ProfitSalesOverview";
 import SimpleReports from "./SimpleReports";
 import TimePeriodReports from "./TimePeriodReports";
 import RealTimeSalesUpdates from "./RealTimeSalesUpdates";
+import { PillTabs } from "@/components/ui/premium-look";
 
 // Helper function to get week number
 function getWeekNumber(date: Date): number {
@@ -1253,21 +1254,19 @@ const Reports = () => {
           </div>
           <h3 className="font-semibold text-gray-900 text-sm">Select Time Period</h3>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {periods.map((period) => (
-            <button
-              key={period.id}
-              onClick={() => setSelectedPeriod(period.id)}
-              className={`px-5 py-2.5 rounded-lg text-sm font-medium transition ${
-                selectedPeriod === period.id
-                  ? 'bg-gradient-to-r from-spruce-500 to-spruce-500 text-white shadow-lg shadow-spruce-500/25'
-                  : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
-              }`}
-            >
-              {period.label}
-            </button>
-          ))}
-        </div>
+        {/* Premium look 2 (tab pill glide): one spruce pill slides
+            between period tabs on a ~300ms spring. */}
+        <PillTabs
+          ariaLabel="Report period"
+          className="flex-wrap gap-1 rounded-xl bg-[#EAFDE8] p-1"
+          pillClassName="rounded-lg bg-[#0B363B] shadow-lg shadow-[#0B363B]/25"
+          buttonClassName="rounded-lg px-5 py-2.5 text-sm font-medium"
+          activeClassName="text-white"
+          inactiveClassName="text-gray-500 hover:text-gray-700"
+          value={selectedPeriod}
+          onChange={setSelectedPeriod}
+          tabs={periods.map((period) => ({ id: period.id, label: period.label }))}
+        />
       </div>
 
       {/* Charts Section */}

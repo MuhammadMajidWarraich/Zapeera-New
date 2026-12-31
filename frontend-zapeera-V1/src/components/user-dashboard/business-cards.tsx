@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   MoreVertical,
@@ -9,7 +9,6 @@ import {
   User,
   UserMinus,
   Trash2,
-  Star,
   Building2,
   Layers,
   RefreshCw,
@@ -49,6 +48,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  BusinessCardSkeleton,
+  HoldToConfirmButton,
+  LiquidStar,
+  navigateWithSharedElement,
+  premiumTiltProps,
+} from "@/components/ui/premium-look";
 
 export type Entitlement = {
   companyId?: string;
@@ -203,7 +209,13 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
   const openWorkspace = (b: BusinessCardData) => {
     const slug = b.slug?.trim();
     if (slug) {
-      navigate(`/business/${encodeURIComponent(slug)}/dashboard`);
+      // Premium look 4 (shared element): the card's initial tile
+      // morphs into the dashboard header tile (same
+      // view-transition-name); plain instant navigate elsewhere.
+      navigateWithSharedElement(
+        navigate,
+        `/business/${encodeURIComponent(slug)}/dashboard`
+      );
     } else {
       navigate("/zapeera/my-businesses");
     }
@@ -264,9 +276,9 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
 
   if (loading && businessList.length === 0) {
     return (
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-4" aria-busy="true" aria-label="Loading businesses">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-[190px] animate-pulse rounded-2xl border border-[rgba(3,33,37,0.06)] bg-white md:h-[118px]" />
+          <BusinessCardSkeleton key={i} />
         ))}
       </div>
     );
@@ -310,7 +322,7 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4">
+      <div className="premium-crossfade grid grid-cols-1 gap-4">
         {businessList.map((b: any) => {
           const ent = entitlements[b.id] || {};
           const status = normalizeStatus(ent.subscriptionStatus);
@@ -330,12 +342,16 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
           return (
             <div
               key={b.id}
-              className="group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-[rgba(3,33,37,0.06)] bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.03),0_8px_32px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_44px_rgba(0,0,0,0.09)] md:flex-row md:items-center md:gap-6"
+              {...premiumTiltProps()}
+              className="group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-[rgba(3,33,37,0.06)] bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.03),0_8px_32px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-[0_14px_44px_rgba(0,0,0,0.09)] md:flex-row md:items-center md:gap-6"
             >
               <div className="min-w-0 md:flex-1">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0B363B] to-[#437278] text-lg font-bold text-white shadow-[0_6px_18px_rgba(11,54,59,0.25)]">
+                  <div
+                    className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0B363B] to-[#437278] text-lg font-bold text-white shadow-[0_6px_18px_rgba(11,54,59,0.25)]"
+                    style={{ viewTransitionName: `business-tile-${b.id}` } as CSSProperties}
+                  >
                     {b.name?.charAt(0).toUpperCase() || "B"}
                   </div>
                   <div className="min-w-0">
@@ -347,7 +363,7 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
                         aria-label={isFav ? "Unpin business" : "Pin business"}
                         className="shrink-0"
                       >
-                        <Star className={cn("h-3.5 w-3.5", isFav ? "fill-amber-400 text-amber-400" : "text-[#c3cadb] hover:text-amber-400")} />
+                        <LiquidStar filled={isFav} className="h-3.5 w-3.5" />
                       </button>
                     </div>
                     <p className="truncate text-xs text-[#437278]">
@@ -502,13 +518,21 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-lg">Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmAction?.type === "delete" ? handleDelete : handleLeave}
-              disabled={deleting}
-              className={cn("rounded-lg", confirmAction?.type === "delete" && "bg-red-600 text-white hover:bg-red-700")}
-            >
-              {confirmAction?.type === "delete" ? (deleting ? "Deleting…" : "Delete") : "Leave"}
-            </AlertDialogAction>
+            {confirmAction?.type === "delete" ? (
+              <HoldToConfirmButton
+                onConfirm={handleDelete}
+                busy={deleting}
+                busyLabel="Deleting…"
+                className="rounded-lg bg-red-600 text-white hover:bg-red-700"
+                aria-label="Hold for 1 second to delete this business"
+              >
+                Hold to Delete
+              </HoldToConfirmButton>
+            ) : (
+              <AlertDialogAction onClick={handleLeave} className="rounded-lg">
+                Leave
+              </AlertDialogAction>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

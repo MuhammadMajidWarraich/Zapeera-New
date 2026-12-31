@@ -37,6 +37,7 @@ import { config } from "@/lib/config";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { isBarcodeApplicableBusinessType } from "@/lib/barcode-scan";
+import { ProgressButton, type ProgressState } from "@/components/ui/premium-look";
 import { formatPrinterPanelValue, type OsPrinter } from "@/lib/printer-status";
 import ConfirmationModal from "@/components/ui/ConfirmationModal";
 import { IntegrationsSection } from "@/components/settings/IntegrationsSection";
@@ -118,6 +119,9 @@ const Settings = () => {
   const [fbrCounts, setFbrCounts] = useState<Record<string, number> | null>(null);
   const [fbrTestResult, setFbrTestResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [isSavingFbr, setIsSavingFbr] = useState(false);
+  // Premium look 10 (button to progress): Save Changes becomes its
+  // own loader, then draws a checkmark; disabled meanwhile.
+  const [saveSettingsState, setSaveSettingsState] = useState<ProgressState>("idle");
   const [isTestingFbr, setIsTestingFbr] = useState(false);
   const canManageFbr = ["OWNER", "MANAGER", "ADMIN"].includes(user?.membership?.roleName || user?.role || "");
   // Provincial tax (Gap item 1): PRA / SRB / KPRA / BRA alongside FBR.
@@ -1012,6 +1016,8 @@ const Settings = () => {
   };
 
   const handleSaveSettings = async () => {
+    if (saveSettingsState === "loading") return;
+    setSaveSettingsState("loading");
     try {
       const saveHeaders: any = {
         'Content-Type': 'application/json',
@@ -1049,12 +1055,15 @@ const Settings = () => {
       });
 
       if (response.ok) {
+        setSaveSettingsState("success");
+        window.setTimeout(() => setSaveSettingsState("idle"), 1100);
         toast({
           title: "Settings Saved",
           description: "Settings saved successfully!",
           variant: "success",
         });
       } else {
+        setSaveSettingsState("idle");
         const error = await response.json();
         toast({
           title: "Error",
@@ -1063,6 +1072,7 @@ const Settings = () => {
         });
       }
     } catch (error) {
+      setSaveSettingsState("idle");
       console.error('Error saving settings:', error);
       toast({
         title: "Error",
@@ -1471,8 +1481,9 @@ toast({
                 Sync Now
               </Button>
             )}
-            <Button
+            <ProgressButton
               type="button"
+              state={saveSettingsState}
               onClick={handleSaveSettings}
               data-shortcut-save
               title="Save (Ctrl+S)"
@@ -1480,7 +1491,7 @@ toast({
             >
               <Save className="h-[17px] w-[17px]" strokeWidth={2} />
               Save Changes
-            </Button>
+            </ProgressButton>
           </div>
         </div>
 
