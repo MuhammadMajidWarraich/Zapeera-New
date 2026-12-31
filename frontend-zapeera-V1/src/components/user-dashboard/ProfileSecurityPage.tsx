@@ -917,7 +917,7 @@ const ProfileSecurityPage = () => {
                 checked={twoFactorOn}
                 disabled={twoFactorBusy || setupStep === "codes"}
                 onCheckedChange={handleToggle2FA}
-                className="h-6 w-11 shrink-0 border-0 shadow-none data-[state=unchecked]:bg-[#d1d5db] data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-[#0B363B] data-[state=checked]:to-[#437278] data-[state=checked]:shadow-[0_2px_8px_rgba(11,54,59,0.25)]"
+                className="h-6 w-11 shrink-0 border-0 shadow-none data-[state=unchecked]:bg-[#d1d5db] [--premium-switch-fill:linear-gradient(to_right,#0B363B,#437278)] data-[state=checked]:shadow-[0_2px_8px_rgba(11,54,59,0.25)]"
               />
             </div>
             <div className="space-y-4 p-6">

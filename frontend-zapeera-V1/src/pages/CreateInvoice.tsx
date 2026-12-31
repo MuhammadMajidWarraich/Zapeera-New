@@ -473,6 +473,9 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
   const canOverrideCreditLimit =
     membershipRole === "OWNER" || membershipRole === "MANAGER" || user?.role === "OWNER" || user?.role === "ADMIN";
   const [isLoading, setIsLoading] = useState(false);
+  // Entry guard for createInvoice: state alone cannot stop a same-tick
+  // double fire (keyboard + click) before React re-renders.
+  const createInvoiceInFlightRef = useRef(false);
   const [isReceiptDialogOpen, setIsReceiptDialogOpen] = useState(false);
   const [currentReceipt, setCurrentReceipt] = useState<Receipt | null>(null);
   // FBR POS (Wave B7): QR of the fiscal invoice number for print HTML.
@@ -2723,6 +2726,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
   };
 
   const createInvoice = async () => {
+    if (isLoading || createInvoiceInFlightRef.current) return;
     if (invoiceItems.length === 0) {
       toast({
         title: "No items selected",
@@ -2732,6 +2736,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
       return;
     }
 
+    createInvoiceInFlightRef.current = true;
     try {
       setIsLoading(true);
       // Create customer if details provided
@@ -3191,6 +3196,7 @@ const CreateInvoice = ({ registerLayout = false }: { registerLayout?: boolean } 
         variant: "destructive",
       });
     } finally {
+      createInvoiceInFlightRef.current = false;
       setIsLoading(false);
       // Credit limit (gap item 7): the override flag is one-shot —
       // disarm it after every submission so it can never leak into

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { useStackRecede } from '@/components/ui/premium-look';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -91,6 +93,8 @@ const RoleManagement: React.FC = () => {
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [newRole, setNewRole] = useState<string>('');
   const [isUpdating, setIsUpdating] = useState(false);
+  // Stack recede for the role-change modal (portaled to <body> below).
+  useStackRecede(!!selectedMember);
 
   const loadRoles = useCallback(async () => {
     try {
@@ -438,7 +442,7 @@ const RoleManagement: React.FC = () => {
       </Card>
 
       {/* Role Change Modal */}
-      {selectedMember && (
+      {selectedMember && createPortal(
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="w-96">
             <CardHeader>
@@ -513,7 +517,8 @@ const RoleManagement: React.FC = () => {
               </div>
             </CardContent>
           </Card>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

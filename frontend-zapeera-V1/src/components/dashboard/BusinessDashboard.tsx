@@ -53,7 +53,7 @@ import { useAdmin } from "@/contexts/useAdmin";
 import { withBusinessSlug } from '@/utils/business-routes';
 import { SyncStatusBadge } from "@/components/SyncStatusIndicator";
 import { useBusinessModules } from "@/hooks/useBusinessModules";
-import { DashboardSkeleton, NumberRoll } from "@/components/ui/premium-look";
+import { DashboardSkeleton, NumberRoll, PremiumCrossfade } from "@/components/ui/premium-look";
 import React, { useLayoutEffect } from "react";
 
 const BusinessDashboard = () => {
@@ -1481,7 +1481,12 @@ const BusinessDashboard = () => {
     // Premium look 1 (skeleton handoff): skeletons in the exact shape
     // of the stat cards/panels; content crossfades in over 200ms.
     // Only on the true first load — loaded data is never re-hidden.
-    return <DashboardSkeleton />;
+    return (
+      <DashboardSkeleton
+        businessId={effectiveCompanyId}
+        businessInitial={displayCompany?.name?.charAt(0).toUpperCase() || null}
+      />
+    );
   }
 
   if (error) {
@@ -1502,7 +1507,7 @@ const BusinessDashboard = () => {
   }
 
   return (
-    <div className="premium-crossfade relative min-h-full bg-[#EAFDE8]">
+    <PremiumCrossfade cacheKey="business-dashboard" className="relative min-h-full bg-[#EAFDE8]">
       <div
         className="pointer-events-none fixed right-[-100px] top-[-100px] z-0 h-[500px] w-[500px] rounded-full blur-[100px]"
         style={{ background: "rgba(67,114,120,0.06)" }}
@@ -2148,7 +2153,7 @@ const BusinessDashboard = () => {
           document.body,
         )}
       </div>
-    </div>
+    </PremiumCrossfade>
   );
 };
 

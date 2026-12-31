@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useStackRecede } from '@/components/ui/premium-look';
 import { CloudOff, LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -24,11 +26,14 @@ export function LogoutGuardDialog() {
   useEffect(() => {
     if (logoutWarning) setStep(1);
   }, [logoutWarning]);
+  // Stack recede: portaled to <body> below so the overlay itself
+  // never scales with #root.
+  useStackRecede(!!logoutWarning);
 
   if (!logoutWarning) return null;
   const count = logoutWarning.pendingCount;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-start gap-3">
@@ -93,6 +98,7 @@ export function LogoutGuardDialog() {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -195,7 +195,9 @@ export const ListRow = ({
 
 export const DashboardSkeleton = () => (
   <DashboardShell>
-    <div className="animate-pulse space-y-6">
+    <div className="animate-pulse space-y-6" role="status" aria-busy="true" aria-label="Loading dashboard">
+      <span className="sr-only">Loading dashboard</span>
+      <div aria-hidden="true" className="contents">
       <div className="h-14 w-2/3 rounded bg-white/70" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
@@ -205,6 +207,7 @@ export const DashboardSkeleton = () => (
       <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
         <div className="h-[260px] rounded bg-white/70" />
         <div className="h-[260px] rounded bg-white/70" />
+      </div>
       </div>
     </div>
   </DashboardShell>

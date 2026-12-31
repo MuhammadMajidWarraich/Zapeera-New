@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom"
 import { useToast } from "@/hooks/use-toast"
 import {
   Toast,
@@ -11,7 +12,11 @@ import {
 export function Toaster() {
   const { toasts } = useToast()
 
-  return (
+  // Portaled to <body>: while a dialog is open #root is transformed
+  // (stack recede), which would otherwise become the containing block
+  // for this fixed viewport and drag toasts to the document top,
+  // dimmed. Viewport classes/z-index are unchanged.
+  return createPortal(
     <ToastProvider>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
@@ -28,6 +33,7 @@ export function Toaster() {
         )
       })}
       <ToastViewport />
-    </ToastProvider>
+    </ToastProvider>,
+    document.body
   )
 }

@@ -53,6 +53,7 @@ import {
   HoldToConfirmButton,
   LiquidStar,
   navigateWithSharedElement,
+  PremiumCrossfade,
   premiumTiltProps,
 } from "@/components/ui/premium-look";
 
@@ -276,7 +277,7 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
 
   if (loading && businessList.length === 0) {
     return (
-      <div className="grid grid-cols-1 gap-4" aria-busy="true" aria-label="Loading businesses">
+      <div className="grid grid-cols-1 gap-4" role="status" aria-busy="true" aria-label="Loading businesses">
         {[1, 2, 3].map((i) => (
           <BusinessCardSkeleton key={i} />
         ))}
@@ -322,7 +323,7 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
 
   return (
     <>
-      <div className="premium-crossfade grid grid-cols-1 gap-4">
+      <PremiumCrossfade cacheKey="business-cards" className="grid grid-cols-1 gap-4">
         {businessList.map((b: any) => {
           const ent = entitlements[b.id] || {};
           const status = normalizeStatus(ent.subscriptionStatus);
@@ -343,7 +344,7 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
             <div
               key={b.id}
               {...premiumTiltProps()}
-              className="group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-[rgba(3,33,37,0.06)] bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.03),0_8px_32px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-[0_14px_44px_rgba(0,0,0,0.09)] md:flex-row md:items-center md:gap-6"
+              className="group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-[rgba(3,33,37,0.06)] bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.03),0_8px_32px_rgba(0,0,0,0.04)] transition-[transform,box-shadow] duration-300 hover:shadow-[0_14px_44px_rgba(0,0,0,0.09)] focus-within:-translate-y-0.5 focus-within:shadow-[0_14px_44px_rgba(0,0,0,0.09)] active:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none md:flex-row md:items-center md:gap-6"
             >
               <div className="min-w-0 md:flex-1">
               <div className="flex items-start justify-between gap-2">
@@ -502,7 +503,7 @@ export function BusinessCardGrid({ excludeBusinessId }: { excludeBusinessId?: st
             </div>
           );
         })}
-      </div>
+      </PremiumCrossfade>
 
       <AlertDialog open={confirmAction !== null} onOpenChange={(o) => !o && setConfirmAction(null)}>
         <AlertDialogContent className="rounded-2xl">

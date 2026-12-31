@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useStackRecede } from '@/components/ui/premium-look';
 import { KeyRound, X } from 'lucide-react';
 import { apiService } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
@@ -54,6 +56,10 @@ export function StaffPinManager({ open, onClose }: { open: boolean; onClose: () 
     }
   }, [open, load ]);
 
+  // Stack recede (portaled to <body> below so the overlay itself
+  // never scales with #root).
+  useStackRecede(open);
+
   if (!open) return null;
 
   const submitPin = async () => {
@@ -103,7 +109,7 @@ export function StaffPinManager({ open, onClose }: { open: boolean; onClose: () 
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
       <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-3">
@@ -214,6 +220,7 @@ export function StaffPinManager({ open, onClose }: { open: boolean; onClose: () 
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

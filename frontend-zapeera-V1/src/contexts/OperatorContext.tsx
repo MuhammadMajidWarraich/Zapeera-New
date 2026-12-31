@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useStackRecede } from '@/components/ui/premium-look';
 import { useAuth } from './AuthContext';
 import { useAdmin } from './useAdmin';
 import { useRuntime } from '@/lib/runtime';
@@ -302,10 +304,13 @@ export const OperatorProvider = ({ children }: { children: ReactNode }) => {
     requestManagerOverride,
   };
 
+  // Stack recede for the manager-override prompt (portaled below).
+  useStackRecede(!!overridePrompt);
+
   return (
     <OperatorContext.Provider value={value}>
       {children}
-      {overridePrompt && (
+      {overridePrompt && createPortal(
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
             <h3 className="text-base font-semibold">Manager authorisation required</h3>
@@ -355,7 +360,8 @@ export const OperatorProvider = ({ children }: { children: ReactNode }) => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </OperatorContext.Provider>
   );
